@@ -43,8 +43,6 @@
             font-weight: 600;
         }
 
-        2. 修改Toa
-
         @keyframes spin {
             0% {
                 transform: rotate(0deg);
@@ -130,10 +128,37 @@
                             Service Information
                         </h3>
                         <button onclick="getServiceInfo()"
-                                class="w-full bg-purple-500 text-white py-2 px-4 rounded-md hover:bg-purple-600 transition duration-200 mb-3">
+                                class="w-full bg-purple-500 text-white py-2 px-4 rounded-md hover:bg-purple-600 transition duration-200 mb-2">
                             Check Service Lifetimes
                         </button>
-                        <div id="serviceInfo" class="text-sm text-gray-600 bg-gray-50 p-3 rounded-md hidden"></div>
+
+                        <!-- Auto-Discovery Endpoints -->
+                        <div class="mt-4">
+                            <h4 class="text-md font-medium text-gray-700 mb-2">
+                                <i class="fas fa-magic mr-1 text-indigo-500"></i>
+                                Auto-Discovery Endpoints
+                            </h4>
+                            <div class="space-y-2">
+                                <button onclick="getSystemInfo()"
+                                        class="w-full bg-indigo-500 text-white py-1.5 px-3 rounded-md hover:bg-indigo-600 transition duration-200 text-sm">
+                                    System Information
+                                </button>
+                                <button onclick="getDiagnostics()"
+                                        class="w-full bg-blue-500 text-white py-1.5 px-3 rounded-md hover:bg-blue-600 transition duration-200 text-sm">
+                                    Diagnostics
+                                </button>
+                                <button onclick="getAdminStats()"
+                                        class="w-full bg-green-500 text-white py-1.5 px-3 rounded-md hover:bg-green-600 transition duration-200 text-sm">
+                                    Admin Statistics
+                                </button>
+                                <button onclick="getHealthDetails()"
+                                        class="w-full bg-yellow-500 text-white py-1.5 px-3 rounded-md hover:bg-yellow-600 transition duration-200 text-sm">
+                                    Health Details
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="serviceInfo" class="text-sm text-gray-600 bg-gray-50 p-3 rounded-md hidden mt-3"></div>
                     </div>
 
                     <!-- Email Service Demo Section -->

@@ -4,7 +4,11 @@
       "Bash(dotnet run:*)",
       "Bash(netstat:*)",
       "Bash(findstr:*)",
-      "Bash(taskkill:*)"
+      "Bash(taskkill:*)",
+      "Bash(dir:*)",
+      "Bash(dotnet build:*)",
+      "Bash(curl:*)",
+      "Bash(powershell:*)"
     ],
     "deny": [],
     "ask": []

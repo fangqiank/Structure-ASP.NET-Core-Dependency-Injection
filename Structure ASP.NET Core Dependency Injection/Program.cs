@@ -7,15 +7,15 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseUrls("http://localhost:7000;https://localhost:7001");
 
 builder.Services.AddOpenApi();
-
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-
 builder.Services.AddControllersWithViews();
 
-#region custimized DI setup(Register services with different lifetimes) 
+// Register all application services using Scrutor
 builder.Services.AddApplicationServices();
-#endregion
+
+// Register endpoint services for automatic endpoint discovery
+builder.Services.AddEndpointServices(typeof(Program).Assembly);
 
 builder.Services.Configure<AppSettings>(
     builder.Configuration.GetSection("AppSettings"));
@@ -39,9 +39,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowAll");
 
-app.UseHttpsRedirection();
+// Comment out HTTPS redirection for development to allow HTTP access
+// app.UseHttpsRedirection();
 
-app.UseDefaultFiles(); 
+app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.UseRouting();
@@ -51,7 +52,7 @@ app.MapControllers();
 
 app.MapGet("/health", () => new { status = "Healthy", timestamp = DateTime.UtcNow });
 
-app.MapGet("/service-info", async (HttpContext context) =>
+app.MapGet("/service-info", (HttpContext context) =>
 {
     var serviceProvider = context.RequestServices;
     var logger = serviceProvider.GetRequiredService<ILogger<Program>>();
@@ -67,11 +68,11 @@ app.MapGet("/service-info", async (HttpContext context) =>
 
     return new
     {
-        TransientServicesSameInstance = ReferenceEquals(emailService1, emailService2),
-        ScopedServicesSameInstance = ReferenceEquals(userService1, userService2),
-        SingletonServicesSameInstance = ReferenceEquals(userRepo1, userRepo2),
-        Message = "Check the console logs to see service instance creation",
-        Timestamp = DateTime.UtcNow
+        transientServicesSameInstance = ReferenceEquals(emailService1, emailService2),
+        scopedServicesSameInstance = ReferenceEquals(userService1, userService2),
+        singletonServicesSameInstance = ReferenceEquals(userRepo1, userRepo2),
+        message = "Check the console logs to see service instance creation",
+        timestamp = DateTime.UtcNow
     };
 });
 
@@ -127,6 +128,9 @@ app.MapGet("/api/email-demo", async (IEmailService emailService, IEmailService e
         Message = "Transient services create new instances each time they're requested"
     };
 });
+
+// Map all registered endpoints automatically
+app.MapEndpoints(null);
 
 app.MapFallbackToFile("index.html");
 

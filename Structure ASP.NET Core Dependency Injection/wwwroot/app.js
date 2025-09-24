@@ -537,6 +537,183 @@ function showEnhancedToast(message, type = 'info', options = {}) {
 //     duration: 3000
 // });
 
+// Auto-Discovery Endpoint Functions
+async function getSystemInfo() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/system/info`);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const info = await response.json();
+        const serviceInfoDiv = document.getElementById('serviceInfo');
+
+        serviceInfoDiv.innerHTML = `
+            <div class="space-y-2">
+                <div class="bg-indigo-50 p-3 rounded-md">
+                    <h4 class="font-semibold text-indigo-800 mb-2">System Information</h4>
+                    <div class="text-sm space-y-1">
+                        <p><strong>Application:</strong> ${info.application}</p>
+                        <p><strong>Version:</strong> ${info.version}</p>
+                        <p><strong>Framework:</strong> ${info.framework}</p>
+                        <p><strong>Architecture:</strong> ${info.architecture}</p>
+                        <p><strong>Timestamp:</strong> ${new Date(info.timestamp).toLocaleString()}</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        serviceInfoDiv.classList.remove('hidden');
+
+        showToast('System information loaded successfully!', 'success');
+
+    } catch (error) {
+        console.error('Error getting system info:', error);
+        showToast('Error getting system information. Please try again.', 'error');
+    }
+}
+
+async function getDiagnostics() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/system/diagnostics`);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const diagnostics = await response.json();
+        const serviceInfoDiv = document.getElementById('serviceInfo');
+
+        serviceInfoDiv.innerHTML = `
+            <div class="space-y-2">
+                <div class="bg-blue-50 p-3 rounded-md">
+                    <h4 class="font-semibold text-blue-800 mb-2">Diagnostics</h4>
+                    <div class="text-sm space-y-1">
+                        <p><strong>Total Users:</strong> ${diagnostics.totalUsers}</p>
+                        <p><strong>Email Service:</strong> ${diagnostics.emailServiceType}</p>
+                        <p><strong>User Service:</strong> ${diagnostics.userServiceType}</p>
+                        <p><strong>Scrutor Enabled:</strong> ${diagnostics.scrutorEnabled ? '✅ Yes' : '❌ No'}</p>
+                        <p><strong>Auto-Discovery Enabled:</strong> ${diagnostics.autoDiscoveryEnabled ? '✅ Yes' : '❌ No'}</p>
+                        <p><strong>Timestamp:</strong> ${new Date(diagnostics.timestamp).toLocaleString()}</p>
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-3 rounded-md">
+                    <h5 class="font-medium text-gray-700 mb-1">Dependency Chain:</h5>
+                    <div class="text-xs text-gray-600">
+                        ${diagnostics.dependencies.map(dep => `<div>• ${dep}</div>`).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+        serviceInfoDiv.classList.remove('hidden');
+
+        showToast('Diagnostics loaded successfully!', 'success');
+
+    } catch (error) {
+        console.error('Error getting diagnostics:', error);
+        showToast('Error getting diagnostics. Please try again.', 'error');
+    }
+}
+
+async function getAdminStats() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/admin/stats`);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const stats = await response.json();
+        const serviceInfoDiv = document.getElementById('serviceInfo');
+
+        serviceInfoDiv.innerHTML = `
+            <div class="space-y-2">
+                <div class="bg-green-50 p-3 rounded-md">
+                    <h4 class="font-semibold text-green-800 mb-2">Admin Statistics</h4>
+                    <div class="text-sm space-y-1">
+                        <p><strong>Total Users:</strong> ${stats.totalUsers}</p>
+                        <p><strong>Created Today:</strong> ${stats.usersCreatedToday}</p>
+                        <p><strong>Created This Week:</strong> ${stats.usersCreatedThisWeek}</p>
+                        <p><strong>Repository Type:</strong> ${stats.repositoryType}</p>
+                        <p><strong>System Status:</strong> ${stats.systemStatus}</p>
+                    </div>
+                </div>
+                ${stats.mostRecentUser ? `
+                <div class="bg-purple-50 p-3 rounded-md">
+                    <h5 class="font-medium text-purple-700 mb-1">Most Recent User:</h5>
+                    <div class="text-xs text-gray-600">
+                        <p><strong>ID:</strong> ${stats.mostRecentUser.id}</p>
+                        <p><strong>Name:</strong> ${stats.mostRecentUser.name}</p>
+                        <p><strong>Email:</strong> ${stats.mostRecentUser.email}</p>
+                        <p><strong>Created:</strong> ${new Date(stats.mostRecentUser.createdAt).toLocaleString()}</p>
+                    </div>
+                </div>
+                ` : ''}
+            </div>
+        `;
+        serviceInfoDiv.classList.remove('hidden');
+
+        showToast('Admin statistics loaded successfully!', 'success');
+
+    } catch (error) {
+        console.error('Error getting admin stats:', error);
+        showToast('Error getting admin statistics. Please try again.', 'error');
+    }
+}
+
+async function getHealthDetails() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/health/detailed`);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const health = await response.json();
+        const serviceInfoDiv = document.getElementById('serviceInfo');
+
+        const statusColor = health.status === 'Healthy' ? 'green' : 'red';
+        const statusIcon = health.status === 'Healthy' ? '✅' : '❌';
+
+        serviceInfoDiv.innerHTML = `
+            <div class="space-y-2">
+                <div class="bg-${statusColor}-50 p-3 rounded-md">
+                    <h4 class="font-semibold text-${statusColor}-800 mb-2">Health Status</h4>
+                    <div class="text-sm space-y-1">
+                        <p><strong>Status:</strong> ${statusIcon} ${health.status}</p>
+                        <p><strong>Timestamp:</strong> ${new Date(health.timestamp).toLocaleString()}</p>
+                        <p><strong>Uptime:</strong> ${formatDuration(health.uptime)}</p>
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-3 rounded-md">
+                    <h5 class="font-medium text-gray-700 mb-1">Service Health:</h5>
+                    <div class="text-xs text-gray-600">
+                        <p><strong>User Repository:</strong> ${health.services.userRepository}</p>
+                        <p><strong>Database:</strong> ${health.services.database}</p>
+                        <p><strong>Auto-Discovery:</strong> ${health.services.autoDiscovery}</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        serviceInfoDiv.classList.remove('hidden');
+
+        showToast('Health details loaded successfully!', 'success');
+
+    } catch (error) {
+        console.error('Error getting health details:', error);
+        showToast('Error getting health details. Please try again.', 'error');
+    }
+}
+
+function formatDuration(duration) {
+    const totalSeconds = Math.floor(duration.TotalSeconds);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    if (days > 0) return `${days}d ${hours}h ${minutes}m`;
+    if (hours > 0) return `${hours}h ${minutes}m ${seconds}s`;
+    if (minutes > 0) return `${minutes}m ${seconds}s`;
+    return `${seconds}s`;
+}
+
 // Email Service Demo Functions
 async function testEmailService() {
     try {
@@ -674,3 +851,9 @@ window.hideToast = hideToast;
 window.testEmailService = testEmailService;
 window.sendWelcomeEmail = sendWelcomeEmail;
 window.sendNotification = sendNotification;
+
+// Auto-Discovery Endpoint functions
+window.getSystemInfo = getSystemInfo;
+window.getDiagnostics = getDiagnostics;
+window.getAdminStats = getAdminStats;
+window.getHealthDetails = getHealthDetails;

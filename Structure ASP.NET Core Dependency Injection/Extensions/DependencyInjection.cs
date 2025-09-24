@@ -1,4 +1,5 @@
-﻿using Structure_ASP.NET_Core_Dependency_Injection.Services;
+﻿using Scrutor;
+using Structure_ASP.NET_Core_Dependency_Injection.Services;
 
 namespace Structure_ASP.NET_Core_Dependency_Injection.Extensions
 {
@@ -6,11 +7,22 @@ namespace Structure_ASP.NET_Core_Dependency_Injection.Extensions
     {
         public static IServiceCollection AddApplicationServices(this IServiceCollection services)
         {
-            // Register application services with appropriate lifetimes
-            services.AddTransient<IEmailService, EmailService>(); // // Transient: New instance every time
-            services.AddScoped<IUserService, UserService>();     // Scoped: one instance per request
-            services.AddSingleton<IUserRepository, UserRepository>(); // Singleton: one instance for application lifetime
-            
+            // Use Scrutor for automatic service registration with lifetime attributes
+            services.Scan(s => s
+                .FromAssembliesOf(typeof(IEmailService), typeof(IUserService), typeof(IUserRepository))
+                .AddClasses(c => c.AssignableTo<IEmailService>())
+                .AsImplementedInterfaces()
+                .WithTransientLifetime()
+                .AddClasses(c => c.AssignableTo<IUserService>())
+                .AsImplementedInterfaces()
+                .WithScopedLifetime()
+                .AddClasses(c => c.AssignableTo<IUserRepository>())
+                .AsImplementedInterfaces()
+                .WithSingletonLifetime());
+
+            // Register service factory manually as it doesn't follow the interface pattern
+            services.AddSingleton<IServiceFactory, ServiceFactory>();
+
             return services;
         }
     }
